@@ -1,5 +1,239 @@
-Primer esborrany de l'script per la gestió de les copies de seguretat
+# backup.sh
 
+Script en Bash para automatizar copias de seguridad de **bases de datos** (MySQL/MariaDB o PostgreSQL) y **archivos del sistema**, con verificación de integridad, rotación, copia remota opcional y avisos por correo.
+
+![Bash](https://img.shields.io/badge/Bash-4%2B-4EAA25?logo=gnubash&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux-compatible-informational?logo=linux&logoColor=white)
+![Estado](https://img.shields.io/badge/estado-borrador-orange)
+
+> **Estado:** primer borrador del script.
+
+## Índice
+
+- [Características](#características)
+- [Requisitos](#requisitos)
+- [Instalación](#instalación)
+- [Configuración](#configuración)
+- [Uso](#uso)
+- [Automatización con cron](#automatización-con-cron)
+- [Estructura de una copia](#estructura-de-una-copia)
+- [Cómo funciona](#cómo-funciona)
+- [Restaurar una copia](#restaurar-una-copia)
+- [Seguridad](#seguridad)
+- [Notas y limitaciones](#notas-y-limitaciones)
+- [Código fuente](#código-fuente)
+
+## Características
+
+- 🗄️ Volcado de **MySQL/MariaDB** o **PostgreSQL** (todas las bases de datos o una lista concreta).
+- 📁 Compresión de rutas del sistema (`/etc`, `/var/www`, `/home` por defecto) con exclusiones configurables.
+- ✅ Verificación de los `.gz` generados y sumas **SHA-256** de cada copia.
+- ♻️ **Rotación** automática: elimina copias más antiguas que `RETENTION_DAYS`.
+- 🌐 Sincronización remota opcional mediante **rsync sobre SSH**.
+- 🔒 Bloqueo con `flock` para evitar ejecuciones simultáneas.
+- 📧 Notificación por correo si el backup falla (opcional).
+- 🧹 Si algo falla, **borra la copia parcial** para no dejar backups corruptos.
+- 📝 Registro en `/var/log/backup.log`.
+- 🔑 Credenciales de base de datos **sin pasarlas por línea de comandos**.
+
+## Requisitos
+
+| Componente | Cuándo se necesita |
+|---|---|
+| `bash`, `tar`, `gzip`, `sha256sum`, `find`, `flock` | Siempre |
+| `mysqldump` | `DB_ENGINE="mysql"` |
+| `pg_dump`, `pg_dumpall` | `DB_ENGINE="postgres"` |
+| `rsync`, `ssh` | Si `REMOTE_DEST` no está vacío |
+| `mail` | Si `NOTIFY_EMAIL` no está vacío |
+
+El script comprueba las dependencias al inicio y aborta indicando las que faltan.
+
+## Instalación
+
+```bash
+sudo install -m 750 -o root -g root backup.sh /usr/local/bin/backup.sh
+```
+
+Crea el archivo de configuración (opcional, pero recomendado):
+
+```bash
+sudo install -m 600 -o root -g root /dev/null /etc/backup.conf
+sudo nano /etc/backup.conf
+```
+
+## Configuración
+
+El script funciona con valores por defecto y puede sobrescribirse desde `/etc/backup.conf` (o desde la ruta indicada en `CONFIG_FILE`).
+
+> ⚠️ El archivo de configuración es **código Bash que se carga con `source`**. Debe pertenecer a `root` y tener permisos `600`.
+
+### Variables disponibles
+
+| Variable | Valor por defecto | Descripción |
+|---|---|---|
+| `BACKUP_DIR` | `/var/backups/auto` | Destino local de las copias |
+| `RETENTION_DAYS` | `14` | Días que se conservan las copias |
+| `LOG_FILE` | `/var/log/backup.log` | Archivo de registro |
+| `LOCK_FILE` | `/var/lock/backup.lock` | Archivo de bloqueo |
+| `DB_ENGINE` | `mysql` | `mysql`, `postgres` o `none` |
+| `DB_HOST` | `localhost` | Servidor de base de datos |
+| `DB_PORT` | *(vacío)* | Puerto; vacío = por defecto |
+| `DB_USER` | *(vacío)* | Usuario; vacío = por defecto |
+| `DB_NAMES` | `()` | Array de bases de datos; vacío = todas |
+| `DB_CREDENTIALS_FILE` | *(vacío)* | Archivo de credenciales (ver abajo) |
+| `FILES_TO_BACKUP` | `("/etc" "/var/www" "/home")` | Rutas a respaldar |
+| `EXCLUDES` | `("*.tmp" "*.cache" "*/node_modules" "*/.cache" "/home/*/.local/share/Trash")` | Patrones excluidos de `tar` |
+| `REMOTE_DEST` | *(vacío)* | Destino rsync, p. ej. `usuario@servidor:/backups/miequipo` |
+| `REMOTE_SSH_OPTS` | `-o BatchMode=yes -o ConnectTimeout=15` | Opciones de SSH |
+| `NOTIFY_EMAIL` | *(vacío)* | Correo para avisos de error |
+
+### Ejemplo de `/etc/backup.conf`
+
+```bash
+BACKUP_DIR="/mnt/backups"
+RETENTION_DAYS=30
+
+DB_ENGINE="mysql"
+DB_NAMES=("wordpress" "tienda")
+DB_CREDENTIALS_FILE="/root/.backup-mysql.cnf"
+
+FILES_TO_BACKUP=("/etc" "/var/www")
+
+REMOTE_DEST="backup@nas.local:/backups/miservidor"
+NOTIFY_EMAIL="admin@ejemplo.com"
+```
+
+### Credenciales de base de datos
+
+**MySQL / MariaDB** — archivo con formato `[client]` (se pasa con `--defaults-extra-file`):
+
+```ini
+[client]
+user=backup
+password=tu_contraseña
+```
+
+**PostgreSQL** — archivo `.pgpass` (se exporta como `PGPASSFILE`):
+
+```
+localhost:5432:*:backup:tu_contraseña
+```
+
+En ambos casos:
+
+```bash
+sudo chmod 600 /ruta/al/archivo
+```
+
+## Uso
+
+```bash
+# Con la configuración por defecto (/etc/backup.conf si existe)
+sudo ./backup.sh
+
+# Con un archivo de configuración alternativo
+sudo CONFIG_FILE=/ruta/otro.conf ./backup.sh
+```
+
+## Automatización con cron
+
+Ejecutar todos los días a las 02:00 (en `/etc/crontab`):
+
+```cron
+0 2 * * * root /usr/local/bin/backup.sh >/dev/null 2>&1
+```
+
+La salida se registra igualmente en `LOG_FILE`.
+
+## Estructura de una copia
+
+Cada ejecución crea un directorio con la fecha y hora:
+
+```
+/var/backups/auto/
+└── 2025-01-15_020001/
+    ├── db_all.sql.gz              # o db_<nombre>.sql.gz por cada base de datos
+    ├── files_<hostname>.tar.gz    # archivos del sistema
+    └── SHA256SUMS                 # sumas de verificación
+```
+
+## Cómo funciona
+
+```mermaid
+flowchart TD
+    A[Inicio] --> B[Bloqueo con flock]
+    B --> C[Comprobar dependencias]
+    C --> D[Comprobar espacio libre ≥ 1 GB]
+    D --> E[Volcado de base de datos]
+    E --> F[Compresión de archivos con tar]
+    F --> G[Verificar .gz]
+    G --> H[Generar SHA-256]
+    H --> I[Sincronizar con remoto]
+    I --> J[Rotar copias antiguas]
+    J --> K[Fin OK]
+    B -.->|Ya en ejecución| X[Error]
+    C -.->|Faltan dependencias| X
+    D -.->|Poco espacio| X
+    E -.->|Fallo| X
+    F -.->|Fallo| X
+    X --> Y[Borrar copia parcial + aviso por correo]
+```
+
+## Restaurar una copia
+
+Verificar la integridad antes de restaurar:
+
+```bash
+cd /var/backups/auto/2025-01-15_020001
+sha256sum -c SHA256SUMS
+```
+
+**MySQL / MariaDB**
+
+```bash
+gunzip -c db_all.sql.gz | mysql
+```
+
+**PostgreSQL** (copia completa con `pg_dumpall`)
+
+```bash
+gunzip -c db_all.sql.gz | psql -U postgres
+```
+
+**Archivos del sistema**
+
+```bash
+# Ver el contenido
+tar -tzf files_miservidor.tar.gz | less
+
+# Restaurar todo en /
+sudo tar -xzf files_miservidor.tar.gz -C /
+
+# Restaurar un único archivo o directorio
+sudo tar -xzf files_miservidor.tar.gz -C / etc/nginx/nginx.conf
+```
+
+## Seguridad
+
+- El script establece `umask 077`: las copias solo son legibles por `root`.
+- Las contraseñas no se pasan por línea de comandos (no aparecen en `ps`).
+- Protege el archivo de configuración (`root:root`, `600`) porque se ejecuta como código.
+- Si usas copia remota, utiliza una clave SSH dedicada y sin passphrase (`BatchMode=yes` no permite pedirla), con acceso restringido al destino de backups.
+- Las copias pueden contener datos sensibles (`/etc`, `/home`, volcados de BD). Valora cifrarlas si salen de la máquina.
+
+## Notas y limitaciones
+
+- La rotación se basa en la fecha de modificación (`-mtime`) de los directorios locales con formato `AAAA-MM-DD_*`. **No rota** las copias del destino remoto.
+- `tar` usa `--one-file-system`: no cruza a otros sistemas de archivos montados dentro de las rutas respaldadas.
+- Si `tar` devuelve código 1 (archivos modificados durante la lectura), se registra un aviso pero la copia se considera válida.
+- Es un **primer borrador**: prueba siempre la restauración antes de confiar en él en producción.
+
+## Código fuente
+
+<details>
+<summary><strong>Ver <code>backup.sh</code> completo</strong></summary>
+
+```bash
 #!/usr/bin/env bash
 #
 # backup.sh - Copias de seguridad automatizadas de base de datos y archivos del sistema
@@ -266,3 +500,6 @@ main() {
 }
 
 main "$@"
+```
+
+</details>
