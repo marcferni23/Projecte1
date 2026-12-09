@@ -17,7 +17,7 @@
 | Recurs | Descripció | Enllaç |
 |:------:|------------|:------:|
 | 📋 **Trello** | Gestió de tasques i seguiment del projecte | [Obrir](https://trello.com/invite/b/6aac272544315066b143a97d/ATTI49b76ad5af6e2fe8f199c9d5b66a69182E92BCD8/projecte-1) |
-| 📄 **Memòria** | Document complet de la memòria del projecte | [Obrir](https://docs.google.com/document/d/1r6rjPs5NxG9LzQrTYZnSLjZE1ttDlwtNFtuyXZJQ1dA/edit?usp=drive_link) |
+| 📄 **Memòria** | Document complet de la memòria del projecte | [Obrir](https://docs.google.com/document/d/16HFza8a903wkRXhLikaRpfd9Jt9Ek_BjwJn0FRVZJU8/edit?usp=sharing) |
 | 📁 **Google Drive** | Carpeta amb tots els fitxers del projecte | [Obrir](https://drive.google.com/drive/folders/1elR_DYQGcf9GPRawZTfBdsIWPuLDsBjG?usp=sharing) |
 | 🌐 **Pàgina web** | Web del projecte (WordPress) | [Obrir](http://192.168.116.4/wordpress7/) |
 
