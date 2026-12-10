@@ -25,7 +25,6 @@ El paquete `EXTENSIONES.zip` contiene **12 extensiones (plugins) de WordPress**.
 | [Attendant](#38-attendant) | `attendant` | 2.2.1 | Chatbot con IA | Sungraiz Faryad | GPL v2 o posterior |
 | [bbPress](#310-bbpress) | `bbpress` | 2.6.20 | Foro | The bbPress Contributors | GPL v2 o posterior |
 | [Code Snippets](#311-code-snippets) | `code-snippets` | 4.1.0 | Desarrollo | Code Snippets Pro | GPL-2.0 o posterior |
-| [Cookie Bar](#35-cookie-bar) | `cookie-bar` | 2.3 | Cookies | Brontobytes | GPLv2 |
 | [Darkify](#312-darkify) | `darkify` | 2.2.0 | Apariencia | ThemeAtelier | GPL-2.0+ |
 | [Joinchat](#37-joinchat) | `creame-whatsapp-me` | 6.4.2 | WhatsApp | Creame | GPL-2.0+ |
 | [Loginizer](#32-loginizer) | `loginizer` | 2.1.2 | Seguridad | Softaculous | LGPLv2.1 |
@@ -39,7 +38,6 @@ El paquete `EXTENSIONES.zip` contiene **12 extensiones (plugins) de WordPress**.
  
 - **SEO:** The SEO Framework
 - **Seguridad y anti-spam:** Loginizer, WP Armour (Honeypot), User Role Editor
-- **Cookies y privacidad:** Cookie Bar, MaxtDesign Cookie Consent
 - **Comunicación con visitantes:** Joinchat (WhatsApp), Attendant (chatbot con IA)
 - **Comunidad:** bbPress
 - **Correo:** Pinny's Simple SMTP
@@ -52,7 +50,6 @@ El paquete `EXTENSIONES.zip` contiene **12 extensiones (plugins) de WordPress**.
 | Attendant | 6.0 | 8.0 | 7.1 |
 | bbPress | 6.0 | 7.2 | 7.1 |
 | Code Snippets | 5.5 | 7.4 | 7.1 |
-| Cookie Bar | 3.8 | No indicado | 7.0.2 |
 | Darkify | 5.5 | 7.1 | 7.1.3 |
 | Joinchat | 4.9.6 | 7.0 | 7.1 |
 | Loginizer | 3.0 | 5.5 | 7.1 |
@@ -126,17 +123,7 @@ El paquete `EXTENSIONES.zip` contiene **12 extensiones (plugins) de WordPress**.
 - Añadir capacidades nuevas y quitar las que dejaron plugins desinstalados.
 - Compatible con multisitio.
 **Versión Pro (de pago).** Bloqueo de menús, widgets y metaboxes por rol, importación y exportación de roles, shortcode para mostrar contenido solo a ciertos roles, restricciones de visualización de entradas y páginas, entre otras.
- 
-### 3.5 Cookie Bar
- 
-*Carpeta: `cookie-bar` · Versión 2.3 · Web: <https://www.brontobytes.com>*
- 
-**Qué hace.** Muestra una barra discreta en la parte inferior de la web con un mensaje personalizable sobre cookies y un botón de aceptar. Al aceptar, la barra desaparece y la decisión se guarda en una cookie.
- 
-**Notas**
- 
-- Es un aviso informativo: no bloquea scripts de seguimiento por sí mismo.
-- Algunos bloqueadores de anuncios pueden ocultar la barra; el propio autor recomienda añadir el sitio a la lista de excepciones.
+  
 ### 3.6 MaxtDesign Cookie Consent (Google Consent Mode v2)
  
 *Carpeta: `maxtdesign-cookie-consent` · Versión 1.10.0 · Web: <https://maxtdesign.com/plugins/cookie-consent>*
@@ -266,10 +253,10 @@ define('PINNYS_SMTP_FROM_NAME', 'Nombre del sitio');
 - Importación y exportación de ajustes; compatible con Gutenberg, Elementor, WooCommerce y multisitio.
 ## 4. Cómo encajan entre sí y puntos de atención
  
-1. **Dos extensiones de cookies.** Cookie Bar solo muestra un aviso con botón de aceptar. MaxtDesign Cookie Consent, además, controla Google Analytics y Ads mediante Consent Mode v2. Si ambas están activas, el visitante verá dos avisos. Conviene mantener solo una; si el sitio usa Google Analytics o Ads, MaxtDesign es la que realmente gobierna esas etiquetas.
+1. **Dos extensiones de cookies.**MaxtDesign Cookie Consent, además, controla Google Analytics y Ads mediante Consent Mode v2. Si ambas están activas, el visitante verá dos avisos. Conviene mantener solo una; si el sitio usa Google Analytics o Ads, MaxtDesign es la que realmente gobierna esas etiquetas.
 2. **Seguridad por capas.** Loginizer protege el acceso, WP Armour filtra el spam en formularios, comentarios y registro, y User Role Editor controla qué puede hacer cada rol. Se complementan y no se solapan.
 3. **Foro protegido.** bbPress cuenta con la protección anti-spam de WP Armour y con el bloqueo de intentos de acceso de Loginizer.
-4. **Elementos flotantes.** Joinchat, Attendant y el interruptor de Darkify muestran elementos fijos en pantalla, y Cookie Bar o el aviso de MaxtDesign también ocupan espacio. Conviene comprobar que no se superponen, sobre todo en móvil; Darkify permite elegir la esquina de su interruptor.
+4. **Elementos flotantes.** Joinchat, Attendant y el interruptor de Darkify muestran elementos fijos en pantallay el aviso de MaxtDesign también ocupan espacio. Conviene comprobar que no se superponen, sobre todo en móvil; Darkify permite elegir la esquina de su interruptor.
 5. **Privacidad y chatbot.** Attendant utiliza un proveedor de IA externo (Gemini u OpenAI) para responder. Es recomendable reflejarlo en la política de privacidad del sitio.
 6. **Correo.** Con Pinny's Simple SMTP se recomienda usar una contraseña de aplicación y, si es posible, definir las credenciales en `wp-config.php` para que no se puedan modificar desde el panel.
 7. **Código personalizado.** Los fragmentos activos en Code Snippets deben estar documentados (qué hacen y por qué), porque son código propio que no aparece en el tema.
