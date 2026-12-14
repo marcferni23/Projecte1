@@ -31,7 +31,7 @@
 - 🖥️ [Pàgina web](http://192.168.116.4/wordpress7/)
 
 > [!NOTE]
-> La pàgina web només és accessible des de la xarxa local (`192.168.116.4`).
+> La pàgina web només és accessible des de la xarxa local del centre (PC's del centre).
 
 ---
 
