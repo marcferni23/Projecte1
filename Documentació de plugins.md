@@ -206,7 +206,7 @@ define('PINNYS_SMTP_FROM_NAME', 'Nombre del sitio');
 ```
  
 > [!WARNING]
-> No subas nunca credenciales reales a un repositorio. Los valores de arriba son solo de ejemplo.
+> Los valores de arriba son solo de ejemplo.
  
 ### 3.10 bbPress
  
